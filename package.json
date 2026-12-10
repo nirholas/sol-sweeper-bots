@@ -14,7 +14,7 @@
     "burned-check": "node tools/burned-check/check.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": "^22.20.0 || >=24.5.0"
   },
   "keywords": [
     "solana",
