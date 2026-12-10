@@ -5,7 +5,7 @@ description: Scan a source tree or dependency for committed Solana private keys 
 
 # sol-keyscan
 
-The sol-sweeper-bots repo ships two read-only, dependency-free Node tools (Node 18+). Neither touches the network for writes, and neither needs a key. They are not published to npm, so run them from a clone:
+The sol-sweeper-bots repo ships two read-only, dependency-free Node tools (Node 22.20+ or 24.5+). Neither touches the network for writes, and neither needs a key. They are not published to npm, so run them from a clone:
 
 ```bash
 git clone https://github.com/nirholas/sol-sweeper-bots

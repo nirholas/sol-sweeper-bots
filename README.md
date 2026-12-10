@@ -1,19 +1,13 @@
-# The Wallets That Can Never Hold Money
+# sol-sweeper-bots
 
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/sol-sweeper-bots?style=flat&logo=github)](https://github.com/nirholas/sol-sweeper-bots/stargazers) [![License](https://img.shields.io/github/license/nirholas/sol-sweeper-bots?style=flat)](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/LICENSE) [![Last commit](https://img.shields.io/github/last-commit/nirholas/sol-sweeper-bots?style=flat)](https://github.com/nirholas/sol-sweeper-bots/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/sol-sweeper-bots/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
+sol-sweeper-bots is a defensive field guide to Solana sweeper bots that explains why a leaked private key is permanently unsafe and ships two read-only, dependency-free Node tools: `keyscan`, which finds committed Solana private keys in a source tree, and `burned-check`, which reads public ledger state to tell whether an address shows the swept-wallet pattern.
 
+```bash
+git clone https://github.com/nirholas/sol-sweeper-bots && cd sol-sweeper-bots
+node tools/keyscan/scan.mjs .
+```
 
-Why a private key that ever becomes public is permanently unsafe on Solana, how
-sweeper bots claim any funded compromised address in-block, and the read-only
-tools that catch the problem upstream.
-
-This repository is explanatory and defensive. It contains no wallet-draining
-code and no instructions for operating a wallet you do not control. The one rule
-throughout: the only question that decides whether an address is yours to use is
-whether you hold its authority. A key you found in a package does not pass that
-test, no matter what it is labeled.
+The tools are not published to npm; run them from a clone. This repository is explanatory and defensive. It contains no wallet-draining code and no instructions for operating a wallet you do not control. The one rule throughout: the only question that decides whether an address is yours to use is whether you hold its authority. A key you found in a package does not pass that test, no matter what it is labeled.
 
 ## Read
 
@@ -49,6 +43,9 @@ test, no matter what it is labeled.
 # scan the current tree for committed keys
 node tools/keyscan/scan.mjs .
 
+# scan only what is staged in git (reads the index, not the working tree)
+node tools/keyscan/scan.mjs --staged
+
 # scan a dependency before you trust it
 npm pack some-sdk && tar -xf some-sdk-*.tgz && node tools/keyscan/scan.mjs package
 
@@ -59,7 +56,7 @@ node tools/burned-check/check.mjs <address>
 ln -sf ../../hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 ```
 
-Node 18+ (the tools use built-in `fetch` and have no dependencies).
+The tools have no dependencies and use only Node built-ins (including global `fetch`). `package.json` pins `engines.node` to `^22.20.0 || >=24.5.0` so TLS can negotiate post-quantum key exchange; `npm test` runs the test suite.
 
 ## The one-sentence version
 
@@ -70,9 +67,39 @@ just can never hold value again. The right response is to scan for these keys
 before they ship, disclose the ones you find, and never treat a wallet you do
 not control as yours.
 
-## Star History
+## FAQ
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/sol-sweeper-bots&type=Date)](https://www.star-history.com/#nirholas/sol-sweeper-bots&Date)
+### What is a Solana sweeper bot?
+
+A program that watches addresses whose private keys are public and moves any lamports that arrive out to the bot's own address, racing to do it in the same block. [story.md](story.md) walks through how they watch, how they win the fee race and why the economics work.
+
+### I committed a Solana private key. What should I do?
+
+Treat the key as compromised for good. Move anything it protected to a freshly generated key on a trusted machine, never fund the exposed address again, and rotate any program, multisig or authority it controlled. Deleting the commit does not make the key safe. See [defense.md](defense.md).
+
+### How do I scan a repository for Solana private keys?
+
+Run `node tools/keyscan/scan.mjs <path>`. It flags JSON byte arrays of length 64 (a full keypair, the `solana-keygen` and Phantom export format) and base58 strings that decode to 64 bytes as high confidence, and 32-length arrays and 32-byte base58 values at lower confidence, since a public key is also 32 bytes. It prints every hit redacted to its first and last four characters, makes no network calls, and exits 1 only on a high-confidence hit.
+
+### How do I stop a key from being committed?
+
+Install the pre-commit hook: `ln -sf ../../hooks/pre-commit .git/hooks/pre-commit`. It runs `keyscan --staged`, which reads each staged file's blob from git's index, so a key that was staged and then edited away on disk is still blocked. `SKIP_KEYSCAN=1 git commit` bypasses it once.
+
+### How can I tell whether an address is already swept?
+
+Run `node tools/burned-check/check.mjs <address>`. It calls `getBalance`, `getSignaturesForAddress` and `getTransaction` on a Solana JSON-RPC endpoint (`https://api.mainnet-beta.solana.com` unless you pass `--rpc`), inspects up to the 15 most recent transactions, and reports a verdict (`LIKELY SWEPT`, `EMPTY, ACTIVE HISTORY`, `HOLDS A BALANCE` or `NO ACTIVITY`). It is a heuristic over recent history, not proof, and it never needs a key.
+
+### Do these tools send my keys or code anywhere?
+
+No. keyscan is fully offline. burned-check sends only the public address you give it, and public transaction signatures, to the RPC endpoint.
+
+### Can I use a key I find in a package?
+
+No. Report it instead: [docs/disclosure-report.md](docs/disclosure-report.md) is a template that references the location without pasting the secret.
+
+### Is there a Claude Code plugin?
+
+Yes. `plugins/sol-keyscan` packages both tools as a Claude Code skill, and `.claude-plugin/marketplace.json` lists it.
 
 <!-- three.ws:growth -->
 ## Support the project

@@ -23,7 +23,7 @@ node check.mjs <address> [--rpc <url>] [--limit N] [--json]
   most recent up to 15 in detail.
 - `--json` emits the full report for scripting.
 
-Requires Node 18+ (global `fetch`).
+Requires a Node release with global `fetch` (the repo pins `^22.20.0 || >=24.5.0`).
 
 ## What it reports
 

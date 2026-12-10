@@ -1,6 +1,6 @@
 # sol-sweeper-bots
 
-> Defensive explainer and read-only tools on why leaked Solana private keys are permanently unsafe and how sweeper bots exploit them.
+> Field guide to Solana sweeper bots: why a leaked private key is permanently unsafe, plus two read-only Node tools, keyscan (finds committed Solana keys) and burned-check (reads the public ledger to spot a swept address).
 
 sol-sweeper-bots is an open-source repository by nirholas, part of the three.ws ecosystem.
 
@@ -9,6 +9,7 @@ sol-sweeper-bots is an open-source repository by nirholas, part of the three.ws 
 - [README](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md): install, usage and reference
 - [Read](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md#read)
 - [Tools (read-only, no keys, no network writes)](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md#tools-read-only-no-keys-no-network-writes)
+- [FAQ](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md#faq)
 - [Quick start](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md#quick-start)
 - [The one-sentence version](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/README.md#the-one-sentence-version)
 - [AGENTS.md](https://github.com/nirholas/sol-sweeper-bots/blob/HEAD/AGENTS.md): guidance for coding agents
@@ -19,6 +20,6 @@ sol-sweeper-bots is an open-source repository by nirholas, part of the three.ws 
 - [Source](https://github.com/nirholas/sol-sweeper-bots)
 - [Issues](https://github.com/nirholas/sol-sweeper-bots/issues)
 - [Discussions](https://github.com/nirholas/sol-sweeper-bots/discussions)
-- [Homepage](https://three.ws)
+- [Homepage](https://github.com/nirholas/sol-sweeper-bots)
 - [three.ws](https://three.ws): the platform this is part of
 - [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)

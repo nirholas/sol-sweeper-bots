@@ -1,7 +1,15 @@
 {
   "name": "sol-sweeper-bots",
   "version": "0.1.0",
-  "description": "Field guide to Solana sweeper bots plus read-only defensive tooling: a committed-key scanner and a burned-address checker.",
+  "description": "Field guide to Solana sweeper bots: why a leaked private key is permanently unsafe, plus two read-only Node tools, keyscan (finds committed Solana keys) and burned-check (reads the public ledger to spot a swept address).",
+  "homepage": "https://github.com/nirholas/sol-sweeper-bots#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/sol-sweeper-bots.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirholas/sol-sweeper-bots/issues"
+  },
   "type": "module",
   "license": "MIT",
   "author": "nirholas",
@@ -23,6 +31,8 @@
     "private-key",
     "secret-scanning",
     "sweeper-bot",
-    "supply-chain"
+    "supply-chain",
+    "burned-address",
+    "keyscan"
   ]
 }

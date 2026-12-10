@@ -12,22 +12,30 @@ See `README.md` for the project description.
 
 ## Repository layout
 
-- `docs/`
-- `hooks/`
-- `tools/`
-- `README.md`
-- `LICENSE`
-- `package.json`
+- `story.md`, `defense.md`, `docs/`: the explanatory material (the sweeper-bot story, defensive notes, atomic-transaction primer, disclosure template).
+- `tools/keyscan/scan.mjs`: committed-key scanner (offline, redacts every hit, exit 1 on a high-confidence find, `--staged` scans git's index).
+- `tools/burned-check/check.mjs`: read-only swept-address check over Solana JSON-RPC (`--rpc`, `--limit`, `--json`).
+- `hooks/pre-commit`: git hook that runs `keyscan --staged`.
+- `plugins/sol-keyscan/` and `.claude-plugin/marketplace.json`: the Claude Code plugin.
+- `tests/`: `node --test` suites (`npm test`).
 
 ## Setup
 
-```bash
-npm install
-```
+No dependencies. Node `^22.20.0 || >=24.5.0` (see `engines`).
 
 ## Commands
 
-No build, test or lint scripts are declared in the tree. Verify changes by running the project as `README.md` describes.
+| Task | Command |
+| --- | --- |
+| tests | `npm test` |
+| scan a tree | `node tools/keyscan/scan.mjs .` |
+| check an address | `node tools/burned-check/check.mjs <address>` |
+
+## Rules specific to this repo
+
+- Keep every tool read-only: no signing, no transaction sending, no key handling. Never print a full secret; redact like `keyscan` does.
+- Tests must never contain a real key. Generate fixtures at test time (see `tests/keyscan-staged.test.mjs`).
+- Do not add wallet-draining or sweeping code, or instructions for operating a wallet you do not control.
 
 ## Conventions
 
