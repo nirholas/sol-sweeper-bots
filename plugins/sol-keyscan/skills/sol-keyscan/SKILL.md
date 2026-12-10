@@ -17,7 +17,7 @@ Below, `$TOOLS` is the path to that clone.
 
 ```bash
 node $TOOLS/tools/keyscan/scan.mjs [path ...]   # default path is "."
-node $TOOLS/tools/keyscan/scan.mjs --staged     # only files git has staged
+node $TOOLS/tools/keyscan/scan.mjs --staged     # the staged (index) content only
 node $TOOLS/tools/keyscan/scan.mjs --json       # machine-readable output
 ```
 

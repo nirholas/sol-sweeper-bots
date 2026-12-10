@@ -11,7 +11,8 @@
   },
   "scripts": {
     "scan": "node tools/keyscan/scan.mjs",
-    "burned-check": "node tools/burned-check/check.mjs"
+    "burned-check": "node tools/burned-check/check.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
   },
   "engines": {
     "node": "^22.20.0 || >=24.5.0"

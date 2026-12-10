@@ -12,7 +12,7 @@ you are about to trust.
 
 ```
 node scan.mjs [path ...]     # scan paths (default: current directory)
-node scan.mjs --staged       # scan only files git has staged (for hooks)
+node scan.mjs --staged       # scan the staged (index) content of staged files (for hooks)
 node scan.mjs --json         # machine-readable output
 ```
 

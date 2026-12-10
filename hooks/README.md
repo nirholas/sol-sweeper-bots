@@ -1,8 +1,10 @@
 # hooks
 
 A git `pre-commit` hook that refuses any commit which would introduce a Solana
-private key. It runs [keyscan](../tools/keyscan) against the staged files only,
-so it judges exactly what is about to be committed and nothing else in the tree.
+private key. It runs [keyscan](../tools/keyscan) against the staged content only,
+reading each file's blob from git's index, so it judges exactly what is about to
+be committed: a key that was staged and then edited or deleted on disk is still
+caught, and unstaged edits in the tree are ignored.
 
 ## Install
 

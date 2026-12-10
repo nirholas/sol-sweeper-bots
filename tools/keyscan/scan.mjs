@@ -7,7 +7,8 @@
 // Usage:
 //   node scan.mjs [path ...]        scan the given paths (default: ".")
 //   node scan.mjs --json            emit findings as JSON
-//   node scan.mjs --staged          scan only files git has staged
+//   node scan.mjs --staged          scan the staged (index) content of each
+//                                   staged file; exit 2 outside a git repo
 //
 // What it flags:
 //   - *.json files whose contents are a 64- or 32-length byte array
@@ -17,7 +18,7 @@
 
 import { readFileSync, statSync, readdirSync } from "node:fs";
 import { join, extname, relative } from "node:path";
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 
 const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const B58_MAP = new Map([...B58].map((c, i) => [c, i]));
@@ -133,6 +134,10 @@ function scanFile(path) {
   } catch {
     return [];
   }
+  return scanContent(path, text);
+}
+
+function scanContent(path, text) {
   const findings = [];
   if (extname(path) === ".json") {
     try {
@@ -146,19 +151,38 @@ function scanFile(path) {
   return findings;
 }
 
-function collectPaths(args) {
-  if (args.includes("--staged")) {
-    let out = "";
-    try {
-      out = execSync("git diff --cached --name-only --diff-filter=ACM", { encoding: "utf8" });
-    } catch {
-      return [];
-    }
-    return out.split("\n").map((s) => s.trim()).filter(Boolean);
+function git(args, cwd) {
+  return execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: MAX_BYTES * 2, stdio: ["ignore", "pipe", "pipe"] });
+}
+
+// Scan what is about to be committed: the blob in git's index for each added,
+// copied, modified or renamed path, never the working-tree file, which may have
+// been edited or deleted after `git add`. Paths are reported relative to the
+// repository root, exactly as git names them.
+function scanStaged() {
+  let top;
+  try {
+    top = git(["rev-parse", "--show-toplevel"]).trim();
+  } catch {
+    process.stderr.write("keyscan: --staged needs to run inside a git repository.\n");
+    process.exit(2);
   }
+  const names = git(["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], top).split("\0").filter(Boolean);
+  const results = [];
+  for (const name of names) {
+    if (!TEXT_EXT.has(extname(name))) continue;
+    const size = Number(git(["cat-file", "-s", `:${name}`], top).trim());
+    if (size > MAX_BYTES) continue;
+    const text = git(["cat-file", "blob", `:${name}`], top);
+    for (const f of scanContent(name, text)) results.push({ file: name, ...f });
+  }
+  return results;
+}
+
+function scanPaths(args) {
   const roots = args.filter((a) => !a.startsWith("--"));
   if (roots.length === 0) roots.push(".");
-  const files = [];
+  const results = [];
   for (const root of roots) {
     let st;
     try {
@@ -166,21 +190,17 @@ function collectPaths(args) {
     } catch {
       continue;
     }
-    if (st.isDirectory()) files.push(...walkDir(root));
-    else files.push(root);
+    for (const file of st.isDirectory() ? walkDir(root) : [root]) {
+      for (const f of scanFile(file)) results.push({ file: relative(process.cwd(), file) || file, ...f });
+    }
   }
-  return files;
+  return results;
 }
 
 function main() {
   const args = process.argv.slice(2);
   const asJson = args.includes("--json");
-  const files = collectPaths(args);
-  const results = [];
-  for (const file of files) {
-    const findings = scanFile(file);
-    for (const f of findings) results.push({ file: relative(process.cwd(), file) || file, ...f });
-  }
+  const results = args.includes("--staged") ? scanStaged() : scanPaths(args);
 
   const high = results.filter((r) => r.confidence === "high");
 
