@@ -11,21 +11,31 @@
 // Usage:
 //   node check.mjs <address> [--rpc <url>] [--limit N] [--json]
 //
-// Requires Node 18+ (global fetch).
+// Requires a Node release with global fetch (the repo pins ^22.20.0 || >=24.5.0).
 
 const args = process.argv.slice(2);
-const address = args.find((a) => !a.startsWith("--"));
+const VALUE_FLAGS = new Set(["--rpc", "--limit"]);
 const asJson = args.includes("--json");
 const rpc = argValue("--rpc") || "https://api.mainnet-beta.solana.com";
-const limit = Number(argValue("--limit") || "25");
+const limitArg = argValue("--limit");
+const limit = limitArg === null ? 25 : Number(limitArg);
 
 function argValue(flag) {
   const i = args.indexOf(flag);
-  return i >= 0 ? args[i + 1] : null;
+  return i >= 0 ? args[i + 1] ?? null : null;
 }
+
+// The address is the first argument that is neither a flag nor a flag's value,
+// so `--rpc <url> <address>` and `<address> --rpc <url>` both work.
+const address = args.find((a, i) => !a.startsWith("--") && !VALUE_FLAGS.has(args[i - 1]));
 
 if (!address) {
   console.error("usage: node check.mjs <address> [--rpc <url>] [--limit N] [--json]");
+  process.exit(2);
+}
+
+if (!Number.isInteger(limit) || limit < 1) {
+  console.error(`error: --limit must be a positive integer, got "${limitArg}".`);
   process.exit(2);
 }
 
